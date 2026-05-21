@@ -34,4 +34,4 @@ jobs:
 
       - name: Notify build success
         if: success()
-        run: echo "✅ Build passed - server will auto-pull on next restart"
+        run: echo "✅ Build passed!"
