@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -15,7 +15,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -26,16 +26,12 @@ jobs:
         env:
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
           NEXTAUTH_URL: http://${{ secrets.SERVER_IP }}:3002
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REDIS_URL: ${{ secrets.REDIS_URL }}
+          KEYCLOAK_CLIENT_ID: placeholder
+          KEYCLOAK_CLIENT_SECRET: placeholder
+          KEYCLOAK_ISSUER: http://placeholder/realms/placeholder
 
-      - name: Deploy to server
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SERVER_IP }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          script: |
-            cd ~/wear-n-stare
-            git pull origin main
-            npm ci
-            npm run build
-            pm2 restart wear-n-stare || pm2 start npm --name "wear-n-stare" -- start -- -p 3002
+      - name: Notify build success
+        if: success()
+        run: echo "✅ Build passed - server will auto-pull on next restart"
